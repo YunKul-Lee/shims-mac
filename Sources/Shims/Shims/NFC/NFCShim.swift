@@ -6,7 +6,7 @@ import SwiftUI
 @Observable
 final class NFCShim: Shim {
     let id = "nfc"
-    let name = "NFC 파일명"
+    let name = "한글 파일명 변환"
     let systemImage = "character.textbox"
     let summary = "macOS가 NFD로 저장한 한글 파일명을 윈도우에서도 깨지지 않는 NFC로 바꿉니다."
 
