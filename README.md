@@ -1,0 +1,101 @@
+# Shims
+
+macOS의 소소한 불편함을 고치는 작은 도구("shim")들을 메뉴바 앱 하나에 모은 프로젝트입니다.
+Windows의 PowerToys처럼, 필요한 shim만 켜서 씁니다.
+
+> 개인 프로젝트이며 아직 초기 단계(v0.1)입니다.
+
+## Shim 목록
+
+| Shim | 하는 일 | 상태 |
+| --- | --- | --- |
+| **NFC 파일명** | macOS가 NFD로 저장한 한글 파일명을 NFC로 바꿔, 윈도우에서 자모가 분리되어 보이지 않게 합니다 | 드래그 앤 드롭 지원 |
+| **Zip** | NFC 파일명으로 압축하고 `.DS_Store`, `__MACOSX`를 뺍니다 | 예정 |
+| **Cleanup** | USB·외장 드라이브의 `._*`, `.DS_Store`를 정리합니다 | 예정 |
+
+v2 이후에는 한/영 입력 상태 표시, 한/영 전환키 설정을 생각하고 있습니다.
+
+### NFC 파일명
+
+메뉴바 아이콘을 눌러 창을 열고, 파일이나 폴더를 끌어다 놓으면 이름이 NFC로 바뀝니다.
+
+- 폴더를 넣으면 하위 항목까지 바꿉니다 (설정에서 끌 수 있음)
+- 이미 NFC인 이름은 건드리지 않습니다
+- HFS+ 볼륨은 이름을 NFC로 바꿔도 NFD로 다시 저장합니다. 이런 경우 결과에 경고로 표시됩니다
+- 같은 폴더에 NFC 이름의 다른 파일이 이미 있으면 덮어쓰지 않고 건너뜁니다
+
+Finder 우클릭 메뉴와 감시 폴더는 다음 단계에서 추가할 예정입니다.
+
+## 설치
+
+아직 릴리스가 없습니다. 지금은 [소스에서 빌드](#빌드)해야 합니다.
+
+릴리스는 GitHub Releases로 배포할 예정입니다. Apple Developer Program 없이 ad-hoc 서명으로 배포하므로,
+처음 실행할 때 Gatekeeper가 막으면 Finder에서 앱을 우클릭 → **열기**를 선택하거나 다음을 실행하세요.
+
+```sh
+xattr -dr com.apple.quarantine /Applications/Shims.app
+```
+
+요구 사항: macOS 14 Sonoma 이상
+
+## 빌드
+
+필요한 것:
+
+- Xcode (툴체인·SDK용. Command Line Tools만으로는 SwiftUI 매크로 플러그인이 없어 빌드되지 않습니다)
+- [XcodeGen](https://github.com/yonaskolb/XcodeGen): `brew install xcodegen`
+
+```sh
+git clone https://github.com/YunKul-Lee/shims-mac.git
+cd shims-mac
+xcodegen generate                       # project.yml → Shims.xcodeproj
+xcodebuild -scheme Shims build          # 빌드
+xcodebuild -scheme Shims test           # 테스트
+```
+
+`Shims.xcodeproj`는 생성물이라 커밋하지 않습니다. `project.yml`을 고친 뒤에는 `xcodegen generate`를 다시 실행하세요.
+
+### VS Code에서 개발하기
+
+[SweetPad](https://sweetpad.hyzyla.dev/) 확장으로 VS Code에서 빌드·실행합니다.
+자동 완성을 쓰려면 `brew install xcode-build-server`를 설치하고
+명령 팔레트에서 **SweetPad: Generate Build Server Config**를 실행하세요 (`buildServer.json`은 커밋하지 않습니다).
+
+## 구조
+
+```
+Sources/Shims/
+├── App/            앱 진입점, shim 등록
+├── Core/           Shim 프로토콜, ShimRegistry, 여러 shim이 함께 쓰는 로직
+├── MenuBar/        메뉴바 창 (켜진 shim만 표시)
+├── Settings/       설정 화면 (shim 목록과 토글)
+└── Shims/<이름>/    shim별 코드
+Tests/ShimsTests/   단위 테스트 (Swift Testing)
+```
+
+### 새 shim 추가하기
+
+1. `Sources/Shims/Shims/<이름>/`에 `Shim` 프로토콜을 따르는 클래스를 만듭니다
+   (`id`, `name`, `systemImage`, `summary`, `makeMenuView()`, `makeSettingsView()`).
+   켜고 끌 때 할 일이 있으면 `activate()` / `deactivate()`를 구현합니다.
+2. [`ShimsApp.swift`](Sources/Shims/App/ShimsApp.swift)의 `ShimRegistry(shims:)` 목록에 추가합니다.
+
+`id`는 켜기/끄기 상태를 저장하는 키이므로 한 번 정하면 바꾸지 마세요.
+
+### 한글 파일명을 다룰 때 주의할 점
+
+- Swift의 `String ==`는 NFC와 NFD를 같은 문자열로 봅니다. NFC인지는 UTF-8 바이트로 비교해야 합니다
+  (`UnicodeNormalization.isNFC`).
+- `FileManager.createFile` / `createDirectory` / `moveItem`은 NFC 이름을 NFD로 바꿔 저장합니다.
+  이름을 NFC 그대로 쓰려면 POSIX 함수(`open`, `mkdir`, `rename`)를 호출하세요.
+
+## 참고한 도구
+
+- [nfd2nfc](https://github.com/elgar328/nfd2nfc): Rust, 감시 기능 포함
+- BandiNamer (반디소프트)
+- [mac2win-zip](https://github.com/Wordbe/mac2win-zip)
+
+## 라이선스
+
+[MIT](LICENSE)
