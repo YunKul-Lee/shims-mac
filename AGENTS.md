@@ -29,7 +29,8 @@ macOS의 불편한 점을 고치는 작은 도구("shim")들을 PowerToys처럼 
 
 - 새 shim이나 큰 기능은 `docs/specs/<shim>.md` 스펙을 먼저 쓰고, 사용자 승인을 받은 뒤 구현한다
   - 스펙에 담을 것: 목적, 사용자 동작(입력·출력), 범위 밖인 것, 예외 상황, 완료 기준
-  - superpowers `brainstorming`·`writing-plans`의 기본 저장 경로 대신 이 경로를 쓴다
+  - superpowers `brainstorming`의 기본 저장 경로 대신 이 경로를 쓴다
+- 구현 계획은 `docs/plans/<shim>.md`에 둔다 (superpowers `writing-plans`의 기본 저장 경로 대신). 스펙과 계획은 서로 링크한다
 - 구현 중 스펙과 달라지면 같은 커밋에서 스펙 문서도 고친다. 구현에 맞추려고 몰래 고치지 말고, 바뀐 이유를 적는다
 - 작은 수정(버그 수정, 이름 변경 등)은 스펙 없이 진행해도 된다
 

@@ -3,7 +3,7 @@
 - 상태: 구현됨 (v1)
 - shim ID: `zip`
 - 코드: `Sources/Shims/Shims/Zip/`, Finder 확장 `Sources/ShimsFinderSync/`, 확장 켜고 끄기 `Sources/Shims/Core/ShimRegistry.swift`
-- 구현 계획: [zip-plan.md](zip-plan.md)
+- 구현 계획: [docs/plans/zip.md](../plans/zip.md)
 
 ## 목적
 

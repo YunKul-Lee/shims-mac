@@ -8,7 +8,7 @@
 
 **Tech Stack:** Swift 6, SwiftUI, ZIPFoundation (SwiftPM), Swift Testing, XcodeGen
 
-**Spec:** [docs/specs/zip.md](zip.md)
+**Spec:** [docs/specs/zip.md](../specs/zip.md)
 
 ## Global Constraints
 
