@@ -1,0 +1,21 @@
+# XcodeGen 생성물 (project.yml에서 다시 만든다)
+*.xcodeproj/
+*.xcworkspace/
+
+# 빌드 산출물
+build/
+DerivedData/
+.build/
+*.xcresult
+
+# Xcode 사용자 상태
+xcuserdata/
+*.xcuserstate
+
+# SweetPad / xcode-build-server
+buildServer.json
+.bundle/
+
+# macOS
+.DS_Store
+._*

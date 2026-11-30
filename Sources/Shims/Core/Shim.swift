@@ -1,0 +1,30 @@
+import SwiftUI
+
+/// 모든 shim이 따르는 공통 프로토콜.
+///
+/// 켜기/끄기 상태는 `ShimRegistry`가 저장하고, 상태가 바뀔 때
+/// `activate()` / `deactivate()`를 호출한다. 감시 폴더처럼 백그라운드 작업이
+/// 필요한 shim은 여기서 시작·정리한다.
+@MainActor
+protocol Shim: AnyObject, Identifiable where ID == String {
+    /// 설정 저장에 쓰이는 고정 식별자. 한 번 정하면 바꾸지 않는다.
+    var id: String { get }
+    var name: String { get }
+    /// SF Symbols 이름
+    var systemImage: String { get }
+    /// 설정 화면에 표시할 한 줄 설명
+    var summary: String { get }
+
+    func activate()
+    func deactivate()
+
+    /// 메뉴바 메뉴에 표시할 뷰 (켜진 shim만 표시된다)
+    func makeMenuView() -> AnyView
+    /// 설정 화면의 상세 영역에 표시할 뷰
+    func makeSettingsView() -> AnyView
+}
+
+extension Shim {
+    func activate() {}
+    func deactivate() {}
+}

@@ -1,0 +1,61 @@
+name: Shims
+
+options:
+  bundleIdPrefix: io.github.yunkul-lee
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+  developmentLanguage: ko
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # Apple Developer Program 없이 진행: ad-hoc 서명
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    DEVELOPMENT_TEAM: ""
+
+targets:
+  Shims:
+    type: application
+    platform: macOS
+    sources:
+      - path: Sources/Shims
+    info:
+      path: Sources/Shims/Info.plist
+      properties:
+        CFBundleDisplayName: Shims
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        LSUIElement: true # Dock 아이콘 숨김
+        LSApplicationCategoryType: public.app-category.utilities
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.yunkul-lee.shims
+        PRODUCT_NAME: Shims
+        ENABLE_HARDENED_RUNTIME: NO
+
+  ShimsTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: Tests/ShimsTests
+    dependencies:
+      - target: Shims
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.yunkul-lee.shims.Tests
+        GENERATE_INFOPLIST_FILE: YES
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Shims.app/Contents/MacOS/Shims"
+
+schemes:
+  Shims:
+    build:
+      targets:
+        Shims: all
+    test:
+      targets:
+        - ShimsTests
