@@ -10,6 +10,10 @@ final class ShimRegistry {
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let finderExtension: any FinderExtensionControl
     private static let enabledKey = "enabledShimIDs"
+    /// 지금까지 등록된 적 있는 shim. 업데이트로 새로 생긴 shim을 기존 사용자에게도 켜 주는 데 쓴다.
+    private static let knownKey = "knownShimIDs"
+    /// `knownKey`가 생기기 전 버전에 있던 shim.
+    private static let legacyKnownIDs = ["nfc"]
     /// Shims가 Finder 확장을 껐는지. 사용자가 직접 끈 것과 구분해,
     /// 다시 켤 때 Shims가 끈 경우에만 확장을 되살린다.
     private static let extensionDisabledKey = "finderExtensionDisabledByShims"
@@ -24,12 +28,17 @@ final class ShimRegistry {
         self.shims = shims
         self.defaults = defaults
         self.finderExtension = finderExtension
+        let allIDs = Set(shims.map(\.id))
         if let saved = defaults.stringArray(forKey: Self.enabledKey) {
-            enabledIDs = Set(saved)
+            // 저장된 목록은 켠 shim만 담으므로, 새로 생긴 shim은 따로 켠다.
+            let known = Set(defaults.stringArray(forKey: Self.knownKey) ?? Self.legacyKnownIDs)
+            enabledIDs = Set(saved).union(allIDs.subtracting(known))
         } else {
             // 처음 실행하면 모두 켠다.
-            enabledIDs = Set(shims.map(\.id))
+            enabledIDs = allIDs
         }
+        defaults.set(enabledIDs.sorted(), forKey: Self.enabledKey)
+        defaults.set(allIDs.union(defaults.stringArray(forKey: Self.knownKey) ?? []).sorted(), forKey: Self.knownKey)
         // 앱이 꺼져 있는 동안 바깥 상태(예: 시스템 설정의 확장 토글)가 바뀌었을 수 있으므로
         // 시작할 때 꺼진 shim에도 deactivate()를 불러 상태를 맞춘다.
         for shim in shims {

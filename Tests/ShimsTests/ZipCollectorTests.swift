@@ -100,4 +100,18 @@ struct ZipCollectorTests {
             try ZipCollector.collect([locked])
         }
     }
+
+    // 리뷰 M1: 앱이 압축 중 종료되어 남은 임시 파일이 다음 zip에 들어가지 않는다
+    @Test func excludesLeftoverTempFiles() throws {
+        let root = try makeTempDir()
+        let top = root + "/top"
+        makeDir(top)
+        touch(top + "/.shims-zip-1234.tmp")
+        touch(top + "/a.txt")
+
+        let collection = try ZipCollector.collect([top])
+
+        #expect(paths(collection) == ["top/", "top/a.txt"])
+        #expect(collection.excludedCount == 1)
+    }
 }

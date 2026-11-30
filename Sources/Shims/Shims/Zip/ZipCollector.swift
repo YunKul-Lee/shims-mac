@@ -26,8 +26,11 @@ enum ZipError: Error, Equatable, Sendable {
 
 /// 고른 경로에서 zip에 담을 항목을 모은다 (docs/specs/zip.md "zip 내용 규칙").
 enum ZipCollector {
+    /// 압축 중인 임시 파일 이름 앞부분. 앱이 도중에 꺼져 남은 임시 파일이 다음 zip에 들어가지 않게 뺀다.
+    static let tempPrefix = ".shims-zip-"
+
     static func isExcluded(name: String) -> Bool {
-        name == ".DS_Store" || name == "__MACOSX" || name.hasPrefix("._")
+        name == ".DS_Store" || name == "__MACOSX" || name.hasPrefix("._") || name.hasPrefix(tempPrefix)
     }
 
     static func collect(_ paths: [String]) throws(ZipError) -> ZipCollection {

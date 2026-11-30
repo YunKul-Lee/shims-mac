@@ -104,4 +104,53 @@ struct ZipArchiverTests {
             zipPath: root + "/src.zip", fileCount: 2, excludedCount: 1, skippedLinkCount: 1
         ))
     }
+
+    // 리뷰 C1: exFAT·FAT는 renamex_np(RENAME_EXCL)를 지원하지 않는다 (ENOTSUP)
+    @Test func fallsBackWhenExclusiveRenameUnsupported() throws {
+        let root = try makeTempDir()
+        touch(root + "/.tmp", contents: "zip")
+        touch(root + "/Archive.zip", contents: "old")
+
+        let path = try ZipArchiver.moveIntoPlace(
+            root + "/.tmp", directory: root, base: "Archive.zip", exclusiveRename: { _, _ in ENOTSUP }
+        )
+
+        #expect(path == root + "/Archive 2.zip")
+        #expect(try String(contentsOfFile: root + "/Archive 2.zip", encoding: .utf8) == "zip")
+        #expect(try String(contentsOfFile: root + "/Archive.zip", encoding: .utf8) == "old")
+        #expect(try storedNames(root).sorted() == ["Archive 2.zip", "Archive.zip"])
+    }
+
+    // 리뷰 I2: 읽는 도중 파일이 줄어들면 선언한 크기와 내용이 어긋난 zip이 된다
+    @Test func shortReadThrows() throws {
+        let root = try makeTempDir()
+        touch(root + "/f", contents: "abc")
+        let handle = try #require(FileHandle(forReadingAtPath: root + "/f"))
+
+        #expect(try ZipArchiver.readChunk(handle, at: 0, count: 3) == Data("abc".utf8))
+        #expect(throws: (any Error).self) { try ZipArchiver.readChunk(handle, at: 1, count: 3) }
+    }
+
+    // 리뷰 I3: 실패 알림에 라이브러리 내부 오류 문구나 숨김 임시 파일 경로가 나오지 않는다
+    @Test func writeFailureMessageIsReadable() throws {
+        let root = try makeTempDir()
+        let folder = root + "/ro"
+        makeDir(folder)
+        touch(folder + "/a.txt", contents: "a")
+        chmod(folder, 0o555)
+        defer { chmod(folder, 0o755) }
+
+        do {
+            _ = try ZipArchiver.archive([folder + "/a.txt"])
+            Issue.record("should fail")
+        } catch {
+            guard case .writeFailed(let message) = error else {
+                Issue.record("unexpected \(error)")
+                return
+            }
+            #expect(!message.contains("ZIPFoundation"))
+            #expect(!message.contains(".shims-zip"))
+            #expect(!message.contains("couldn’t be completed"))
+        }
+    }
 }

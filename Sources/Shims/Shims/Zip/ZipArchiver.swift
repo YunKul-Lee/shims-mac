@@ -30,7 +30,7 @@ enum ZipArchiver {
     static func archive(_ paths: [String]) throws(ZipError) -> ZipResult {
         let collection = try ZipCollector.collect(paths)
         let directory = ((paths.first ?? "") as NSString).deletingLastPathComponent
-        let tempPath = directory + "/.shims-zip-\(UUID().uuidString).tmp"
+        let tempPath = directory + "/" + ZipCollector.tempPrefix + "\(UUID().uuidString).tmp"
         do {
             try write(collection.entries, to: tempPath)
             let zipPath = try moveIntoPlace(tempPath, directory: directory, base: baseName(for: paths))
@@ -51,7 +51,7 @@ enum ZipArchiver {
         do {
             archive = try Archive(url: URL(fileURLWithPath: tempPath), accessMode: .create)
         } catch {
-            throw .writeFailed(message: error.localizedDescription)
+            throw .writeFailed(message: writeFailureMessage(error))
         }
         for entry in entries {
             let modified = (try? FileManager.default.attributesOfItem(atPath: entry.sourcePath))?[.modificationDate]
@@ -64,7 +64,7 @@ enum ZipArchiver {
                         modificationDate: modified, provider: { _, _ in Data() }
                     )
                 } catch {
-                    throw .writeFailed(message: error.localizedDescription)
+                    throw .writeFailed(message: writeFailureMessage(error))
                 }
             case .file:
                 try addFile(entry, modified: modified, to: archive)
@@ -90,8 +90,7 @@ enum ZipArchiver {
                 modificationDate: modified, compressionMethod: .deflate
             ) { position, chunk in
                 do {
-                    try handle.seek(toOffset: UInt64(position))
-                    return try handle.read(upToCount: chunk) ?? Data()
+                    return try readChunk(handle, at: position, count: chunk)
                 } catch {
                     readFailed = true
                     throw error
@@ -99,23 +98,82 @@ enum ZipArchiver {
             }
         } catch {
             if readFailed { throw .unreadable(path: entry.sourcePath) }
-            throw .writeFailed(message: error.localizedDescription)
+            throw .writeFailed(message: writeFailureMessage(error))
         }
     }
 
+    struct ShortReadError: Error {}
+
+    /// 요청한 만큼 정확히 읽는다. 압축 중에 파일이 줄어들어 덜 읽히면 실패한다.
+    /// 그대로 두면 헤더에 적은 크기와 실제 내용이 어긋난 zip이 된다.
+    static func readChunk(_ handle: FileHandle, at position: Int64, count: Int) throws -> Data {
+        try handle.seek(toOffset: UInt64(position))
+        let data = try handle.read(upToCount: count) ?? Data()
+        guard data.count == count else { throw ShortReadError() }
+        return data
+    }
+
     /// 겹치지 않는 첫 번호의 이름으로 임시 파일을 옮기고 최종 경로를 돌려준다.
-    private static func moveIntoPlace(_ tempPath: String, directory: String, base: String) throws(ZipError) -> String {
+    static func moveIntoPlace(
+        _ tempPath: String, directory: String, base: String,
+        exclusiveRename: (String, String) -> Int32 = renameExclusive
+    ) throws(ZipError) -> String {
         var number = 1
         while true {
             let target = directory + "/" + candidateName(base: base, number: number)
-            let status = tempPath.withCString { from in
-                target.withCString { to in renamex_np(from, to, UInt32(RENAME_EXCL)) }
+            switch exclusiveRename(tempPath, target) {
+            case 0:
+                return target
+            case EEXIST:
+                number += 1
+            case ENOTSUP, EINVAL:
+                // exFAT·FAT는 RENAME_EXCL을 지원하지 않는다 (디스크 이미지로 확인함).
+                // O_EXCL로 이름을 먼저 차지한 뒤 그 위로 옮긴다.
+                let fd = target.withCString { open($0, O_CREAT | O_EXCL | O_WRONLY, 0o644) }
+                if fd < 0 {
+                    let code = errno
+                    guard code == EEXIST else { throw .writeFailed(message: message(forPOSIX: code)) }
+                    number += 1
+                    continue
+                }
+                close(fd)
+                let renamed = tempPath.withCString { from in target.withCString { to in rename(from, to) } }
+                if renamed == 0 { return target }
+                let code = errno
+                _ = target.withCString { unlink($0) }
+                throw .writeFailed(message: message(forPOSIX: code))
+            case let code:
+                throw .writeFailed(message: message(forPOSIX: code))
             }
-            if status == 0 { return target }
-            guard errno == EEXIST else {
-                throw .writeFailed(message: String(cString: strerror(errno)))
+        }
+    }
+
+    /// 알림에 보일 쓰기 실패 원인. 라이브러리 오류 이름이나 숨김 임시 파일 경로를 보이지 않는다.
+    static func writeFailureMessage(_ error: any Error) -> String {
+        var current: NSError? = error as NSError
+        while let nsError = current {
+            if nsError.domain == NSPOSIXErrorDomain {
+                return message(forPOSIX: Int32(nsError.code))
             }
-            number += 1
+            current = nsError.userInfo[NSUnderlyingErrorKey] as? NSError
+        }
+        return "쓰기 실패 (디스크 공간이나 권한을 확인하세요)"
+    }
+
+    static func message(forPOSIX code: Int32) -> String {
+        switch code {
+        case EACCES, EPERM: return "이 폴더에 쓸 권한이 없음"
+        case ENOSPC: return "디스크 공간이 부족함"
+        case EROFS: return "읽기 전용 디스크임"
+        case ENAMETOOLONG: return "이름이 너무 김"
+        default: return String(cString: strerror(code))
+        }
+    }
+
+    /// `renamex_np(RENAME_EXCL)`. 성공하면 0, 아니면 errno.
+    static func renameExclusive(_ from: String, _ to: String) -> Int32 {
+        from.withCString { f in
+            to.withCString { t in renamex_np(f, t, UInt32(RENAME_EXCL)) == 0 ? 0 : errno }
         }
     }
 }

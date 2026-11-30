@@ -89,4 +89,32 @@ struct ShimRegistryFinderExtensionTests {
         #expect(defaults.object(forKey: "nfc.finderExtensionDisabledByShim") == nil)
         #expect(defaults.object(forKey: "finderExtensionDisabledByShims") == nil)
     }
+
+    // 리뷰 I1: 업데이트로 새 shim이 생기면 기존 사용자에게도 켜진 채로 나온다
+    @Test func newShimStartsEnabledForExistingUsers() {
+        defaults.set(["nfc"], forKey: "enabledShimIDs")
+        let nfc = FinderShim(id: "nfc")
+        let zip = FinderShim(id: "zip")
+
+        let registry = ShimRegistry(shims: [nfc, zip], defaults: defaults, finderExtension: FakeFinderExtension(enabled: true))
+
+        #expect(registry.isEnabled(zip))
+        #expect(registry.isEnabled(nfc))
+    }
+
+    @Test func keepsUserDisabledShimOff() {
+        defaults.set([String](), forKey: "enabledShimIDs")
+        let nfc = FinderShim(id: "nfc")
+        let zip = FinderShim(id: "zip")
+        _ = ShimRegistry(shims: [nfc, zip], defaults: defaults, finderExtension: FakeFinderExtension(enabled: true))
+
+        // 다시 시작해도 사용자가 끈 nfc는 꺼진 채, 새로 생긴 zip은 첫 실행에서 켜진 뒤 그대로
+        let registry = ShimRegistry(shims: [nfc, zip], defaults: defaults, finderExtension: FakeFinderExtension(enabled: true))
+        #expect(!registry.isEnabled(nfc))
+        #expect(registry.isEnabled(zip))
+
+        registry.setEnabled(false, for: zip)
+        let again = ShimRegistry(shims: [nfc, zip], defaults: defaults, finderExtension: FakeFinderExtension(enabled: true))
+        #expect(!again.isEnabled(zip))
+    }
 }
