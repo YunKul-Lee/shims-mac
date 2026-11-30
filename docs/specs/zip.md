@@ -145,6 +145,8 @@ Finder 확장 하나를 NFC shim과 함께 쓴다. 확장은 샌드박스 안에
 - exFAT 디스크 이미지에서 `폴더.zip`이 이미 있을 때 압축 → `폴더 2.zip`이 생기고 기존 파일은 그대로, 항목은 `0x800`
   - exFAT에서는 zip 파일 이름이 NFC로 남는다고 보장할 수 없고, macOS가 `._폴더 2.zip` 같은 AppleDouble 파일을 옆에 만든다. 이 파일은 Cleanup shim의 대상이다
 
+- Zip shim을 끄면 Finder 우클릭 메뉴에서 압축 항목이 사라지는 것을 사용자가 확인했다
+
 ## 확인하지 않은 것
 
 - 압축된 zip 자체가 4GB를 넘는 경우
