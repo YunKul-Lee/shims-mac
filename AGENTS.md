@@ -14,7 +14,8 @@ macOS의 불편한 점을 고치는 작은 도구("shim")들을 PowerToys처럼 
 
 - 편집기: VS Code + SweetPad 확장 (Xcode는 툴체인·SDK·서명용으로만 설치)
 - 프로젝트 생성: XcodeGen (`project.yml`로 관리, `.xcodeproj`는 생성물이므로 커밋하지 않음)
-- 언어/UI: Swift, SwiftUI (`MenuBarExtra`)
+- 언어/UI: Swift, SwiftUI. 메뉴바 아이콘과 창만 AppKit(`NSStatusItem` + `NSPopover`)
+  - `MenuBarExtra`는 다른 앱을 클릭하면 창을 닫아 Finder에서 끌어다 놓을 수 없어서 쓰지 않음
 - Dock 아이콘 숨김: `LSUIElement = YES`
 
 ## 구조 원칙

@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 import UserNotifications
 
 @MainActor
@@ -8,8 +9,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NFCShim(),
     ])
 
+    private var statusItem: NSStatusItem!
+    private var popover: NSPopover!
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         UNUserNotificationCenter.current().delegate = self
+
+        // 다른 앱을 클릭해도 닫히지 않아야 Finder에서 파일을 끌어올 수 있다.
+        // 아이콘을 다시 누르거나 Esc로 닫는다.
+        popover = NSPopover()
+        popover.behavior = .applicationDefined
+        let hosting = NSHostingController(rootView: MenuContentView().environment(registry))
+        hosting.sizingOptions = [.preferredContentSize]
+        popover.contentViewController = hosting
+
+        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        statusItem.button?.image = NSImage(
+            systemSymbolName: "wrench.and.screwdriver", accessibilityDescription: "Shims"
+        )
+        statusItem.button?.target = self
+        statusItem.button?.action = #selector(togglePopover(_:))
+    }
+
+    @objc private func togglePopover(_ sender: NSStatusBarButton) {
+        if popover.isShown {
+            popover.performClose(sender)
+        } else {
+            popover.show(relativeTo: sender.bounds, of: sender, preferredEdge: .minY)
+            // 키 창이 되어야 Esc가 동작한다.
+            NSApp.activate()
+            popover.contentViewController?.view.window?.makeKey()
+        }
     }
 
     /// 앱 확장이 연 `shims://` URL을 받는다.
