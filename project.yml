@@ -23,6 +23,9 @@ targets:
     platform: macOS
     sources:
       - path: Sources/Shims
+      - path: Sources/Shared
+    dependencies:
+      - target: ShimsFinderSync # Contents/PlugIns에 포함된다
     info:
       path: Sources/Shims/Info.plist
       properties:
@@ -31,10 +34,39 @@ targets:
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         LSUIElement: true # Dock 아이콘 숨김
         LSApplicationCategoryType: public.app-category.utilities
+        # 앱 확장 → 본체 요청 (Sources/Shared/ShimURL.swift)
+        CFBundleURLTypes:
+          - CFBundleURLName: io.github.yunkul-lee.shims
+            CFBundleURLSchemes: [shims]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.yunkul-lee.shims
         PRODUCT_NAME: Shims
+        ENABLE_HARDENED_RUNTIME: NO
+
+  ShimsFinderSync:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: Sources/ShimsFinderSync
+      - path: Sources/Shared
+    info:
+      path: Sources/ShimsFinderSync/Info.plist
+      properties:
+        CFBundleDisplayName: Shims
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.FinderSync
+          NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).FinderSync"
+    entitlements:
+      path: Sources/ShimsFinderSync/ShimsFinderSync.entitlements
+      properties:
+        com.apple.security.app-sandbox: true # Finder Sync 확장은 샌드박스 필수
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.yunkul-lee.shims.FinderSync
+        PRODUCT_NAME: ShimsFinderSync
         ENABLE_HARDENED_RUNTIME: NO
 
   ShimsTests:

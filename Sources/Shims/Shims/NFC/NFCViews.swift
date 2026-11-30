@@ -90,8 +90,24 @@ struct NFCSummaryView: View {
 
 struct NFCSettingsView: View {
     @AppStorage(NFCShim.SettingsKey.recursive) private var recursive = true
+    @State private var isFinderExtensionEnabled = FinderExtension.isEnabled
 
     var body: some View {
         Toggle("폴더를 넣으면 하위 항목까지 변환", isOn: $recursive)
+
+        LabeledContent("Finder 우클릭 메뉴") {
+            HStack {
+                Text(isFinderExtensionEnabled ? "켜짐" : "꺼짐")
+                    .foregroundStyle(isFinderExtensionEnabled ? Color.secondary : Color.orange)
+                Button(isFinderExtensionEnabled ? "확장 설정…" : "켜기…") {
+                    // 확장은 시스템 설정에서만 켜고 끌 수 있다.
+                    FinderExtension.showSystemSettings()
+                }
+            }
+        }
+        // 시스템 설정에서 돌아왔을 때 상태를 갱신한다.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            isFinderExtensionEnabled = FinderExtension.isEnabled
+        }
     }
 }
