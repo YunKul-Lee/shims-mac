@@ -15,6 +15,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         UNUserNotificationCenter.current().delegate = self
+        // Finder 확장이 뜰 때 켜진 shim 목록을 묻는다.
+        DistributedNotificationCenter.default().addObserver(
+            forName: ShimStateSignal.request, object: nil, queue: .main
+        ) { [registry] _ in
+            MainActor.assumeIsolated { registry.broadcastState() }
+        }
 
         // 다른 앱을 클릭해도 닫히지 않아야 Finder에서 파일을 끌어올 수 있다.
         // 아이콘을 다시 누르거나 Esc로 닫는다.

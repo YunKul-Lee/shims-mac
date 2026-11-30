@@ -33,7 +33,7 @@ struct ShimRegistryFinderExtensionTests {
     private let b = FinderShim(id: "b")
 
     private func makeRegistry(_ control: FakeFinderExtension) -> ShimRegistry {
-        ShimRegistry(shims: [a, b], defaults: defaults, finderExtension: control)
+        ShimRegistry(shims: [a, b], defaults: defaults, finderExtension: control, broadcastState: { _ in })
     }
 
     @Test func keepsExtensionWhileAnyUserIsOn() {
@@ -96,7 +96,7 @@ struct ShimRegistryFinderExtensionTests {
         let nfc = FinderShim(id: "nfc")
         let zip = FinderShim(id: "zip")
 
-        let registry = ShimRegistry(shims: [nfc, zip], defaults: defaults, finderExtension: FakeFinderExtension(enabled: true))
+        let registry = ShimRegistry(shims: [nfc, zip], defaults: defaults, finderExtension: FakeFinderExtension(enabled: true), broadcastState: { _ in })
 
         #expect(registry.isEnabled(zip))
         #expect(registry.isEnabled(nfc))
@@ -106,15 +106,30 @@ struct ShimRegistryFinderExtensionTests {
         defaults.set([String](), forKey: "enabledShimIDs")
         let nfc = FinderShim(id: "nfc")
         let zip = FinderShim(id: "zip")
-        _ = ShimRegistry(shims: [nfc, zip], defaults: defaults, finderExtension: FakeFinderExtension(enabled: true))
+        _ = ShimRegistry(shims: [nfc, zip], defaults: defaults, finderExtension: FakeFinderExtension(enabled: true), broadcastState: { _ in })
 
         // 다시 시작해도 사용자가 끈 nfc는 꺼진 채, 새로 생긴 zip은 첫 실행에서 켜진 뒤 그대로
-        let registry = ShimRegistry(shims: [nfc, zip], defaults: defaults, finderExtension: FakeFinderExtension(enabled: true))
+        let registry = ShimRegistry(shims: [nfc, zip], defaults: defaults, finderExtension: FakeFinderExtension(enabled: true), broadcastState: { _ in })
         #expect(!registry.isEnabled(nfc))
         #expect(registry.isEnabled(zip))
 
         registry.setEnabled(false, for: zip)
-        let again = ShimRegistry(shims: [nfc, zip], defaults: defaults, finderExtension: FakeFinderExtension(enabled: true))
+        let again = ShimRegistry(shims: [nfc, zip], defaults: defaults, finderExtension: FakeFinderExtension(enabled: true), broadcastState: { _ in })
         #expect(!again.isEnabled(zip))
+    }
+
+    @Test func broadcastsStateOnLaunchAndToggle() {
+        var sent: [Set<String>] = []
+        let registry = ShimRegistry(
+            shims: [a, b], defaults: defaults, finderExtension: FakeFinderExtension(enabled: true),
+            broadcastState: { sent.append($0) }
+        )
+        #expect(sent == [["a", "b"]])
+
+        registry.setEnabled(false, for: a)
+        #expect(sent.last == ["b"])
+
+        registry.broadcastState()
+        #expect(sent.count == 3)
     }
 }

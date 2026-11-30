@@ -1,5 +1,6 @@
 import Cocoa
 import FinderSync
+import os
 
 /// Finder 우클릭 메뉴를 제공하는 확장.
 ///
@@ -7,10 +8,21 @@ import FinderSync
 /// 선택된 경로를 `ShimURL`로 본체 앱에 넘긴다 (본체가 꺼져 있으면 실행된다).
 final class FinderSync: FIFinderSync {
     private var mountObserver: NSObjectProtocol?
+    private var stateObserver: NSObjectProtocol?
+    /// 본체가 알려준 켜진 shim. 아직 받지 못했으면 nil이고 메뉴를 모두 보여준다.
+    /// 신호 콜백과 메뉴 요청이 다른 스레드에서 올 수 있어 잠금으로 감싼다.
+    private let enabledShimIDs = OSAllocatedUnfairLock<Set<String>?>(initialState: nil)
 
     override init() {
         super.init()
         Self.updateObservedDirectories()
+        stateObserver = DistributedNotificationCenter.default().addObserver(
+            forName: ShimStateSignal.state, object: nil, queue: .main
+        ) { [enabledShimIDs] note in
+            let ids = ShimStateSignal.decode(note.object)
+            enabledShimIDs.withLock { $0 = ids }
+        }
+        ShimStateSignal.post(ShimStateSignal.request)
         // 외장 드라이브가 새로 연결되어도 메뉴가 뜨도록 감시 대상을 갱신한다.
         mountObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didMountNotification, object: nil, queue: .main
@@ -51,19 +63,27 @@ final class FinderSync: FIFinderSync {
         guard let urls = FIFinderSyncController.default().selectedItemURLs(), !urls.isEmpty else {
             return nil
         }
+        // NFC 메뉴는 이미 NFC인 파일만 골랐으면 숨긴다. 꺼진 shim의 메뉴도 숨긴다.
+        let items = FinderMenuItem.items(
+            enabledShimIDs: enabledShimIDs.withLock { $0 },
+            mayNeedNFC: NFCSelection.mayNeedConversion(urls)
+        )
+        guard !items.isEmpty else { return nil }
         let menu = NSMenu(title: "")
-        // 이미 NFC인 파일만 골랐으면 NFC 메뉴는 숨긴다. 압축 메뉴는 항상 보인다.
-        if NFCSelection.mayNeedConversion(urls) {
-            menu.addItem(Self.item("파일명을 NFC로 바꾸기", image: "character.textbox", action: #selector(convertToNFC(_:))))
+        for item in items {
+            menu.addItem(menuItem(for: item))
         }
-        menu.addItem(Self.item("윈도우용으로 압축", image: "doc.zipper", action: #selector(compressForWindows(_:))))
         return menu
     }
 
-    private static func item(_ title: String, image: String, action: Selector) -> NSMenuItem {
-        let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
-        item.image = NSImage(systemSymbolName: image, accessibilityDescription: nil)
-        return item
+    private func menuItem(for item: FinderMenuItem) -> NSMenuItem {
+        let (title, image, action): (String, String, Selector) = switch item {
+        case .convertToNFC: ("파일명을 NFC로 바꾸기", "character.textbox", #selector(convertToNFC(_:)))
+        case .compressForWindows: ("윈도우용으로 압축", "doc.zipper", #selector(compressForWindows(_:)))
+        }
+        let menuItem = NSMenuItem(title: title, action: action, keyEquivalent: "")
+        menuItem.image = NSImage(systemSymbolName: image, accessibilityDescription: nil)
+        return menuItem
     }
 
     @objc private func convertToNFC(_ sender: AnyObject?) {

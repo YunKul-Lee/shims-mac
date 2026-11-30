@@ -9,6 +9,7 @@ final class ShimRegistry {
 
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let finderExtension: any FinderExtensionControl
+    @ObservationIgnored private let sendState: @MainActor (Set<String>) -> Void
     private static let enabledKey = "enabledShimIDs"
     /// 지금까지 등록된 적 있는 shim. 업데이트로 새로 생긴 shim을 기존 사용자에게도 켜 주는 데 쓴다.
     private static let knownKey = "knownShimIDs"
@@ -23,11 +24,15 @@ final class ShimRegistry {
     init(
         shims: [any Shim],
         defaults: UserDefaults = .standard,
-        finderExtension: any FinderExtensionControl = LiveFinderExtension()
+        finderExtension: any FinderExtensionControl = LiveFinderExtension(),
+        broadcastState: @escaping @MainActor (Set<String>) -> Void = {
+            ShimStateSignal.post(ShimStateSignal.state, object: ShimStateSignal.encode($0))
+        }
     ) {
         self.shims = shims
         self.defaults = defaults
         self.finderExtension = finderExtension
+        self.sendState = broadcastState
         let allIDs = Set(shims.map(\.id))
         if let saved = defaults.stringArray(forKey: Self.enabledKey) {
             // 저장된 목록은 켠 shim만 담으므로, 새로 생긴 shim은 따로 켠다.
@@ -53,6 +58,13 @@ final class ShimRegistry {
         }
         defaults.removeObject(forKey: Self.legacyExtensionDisabledKey)
         syncFinderExtension()
+        // 확장이 본체보다 먼저 떴으면 요청이 허공으로 갔으므로 시작할 때도 알린다.
+        self.broadcastState()
+    }
+
+    /// 켜진 shim 목록을 Finder 확장에 알린다. 확장은 이 목록에 있는 shim의 메뉴만 보여준다.
+    func broadcastState() {
+        sendState(enabledIDs)
     }
 
     var enabledShims: [any Shim] {
@@ -74,11 +86,12 @@ final class ShimRegistry {
         }
         defaults.set(enabledIDs.sorted(), forKey: Self.enabledKey)
         syncFinderExtension()
+        broadcastState()
     }
 
-    /// 확장은 본체 설정을 읽지 못해서 shim 하나의 메뉴만 숨길 수 없다.
     /// 확장을 쓰는 shim이 하나라도 켜져 있으면 켜 두고, 모두 꺼지면 끈다.
-    /// 꺼진 shim의 메뉴를 누르면 `handle(_:)`이 꺼져 있다고 알린다.
+    /// 꺼진 shim 하나의 메뉴는 `broadcastState()`로 확장이 숨긴다. 본체가 꺼져 있어 확장이 상태를 모르면
+    /// 메뉴를 모두 보여주고, 누르면 `handle(_:)`이 꺼져 있다고 알린다.
     private func syncFinderExtension() {
         let wanted = enabledShims.contains { $0.usesFinderExtension }
         if wanted {
