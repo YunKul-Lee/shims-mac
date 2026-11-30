@@ -16,6 +16,10 @@ protocol Shim: AnyObject, Identifiable where ID == String {
     /// 설정 화면에 표시할 한 줄 설명
     var summary: String { get }
 
+    /// Finder 우클릭 메뉴(ShimsFinderSync 확장)를 쓰는지. 이런 shim이 모두 꺼지면
+    /// `ShimRegistry`가 확장을 끈다.
+    var usesFinderExtension: Bool { get }
+
     func activate()
     func deactivate()
 
@@ -30,6 +34,7 @@ protocol Shim: AnyObject, Identifiable where ID == String {
 }
 
 extension Shim {
+    var usesFinderExtension: Bool { false }
     func activate() {}
     func deactivate() {}
     func handle(_ request: ShimURL.Request) -> Bool { false }

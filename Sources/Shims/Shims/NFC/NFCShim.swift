@@ -9,12 +9,10 @@ final class NFCShim: Shim {
     let name = "한글 파일명 변환"
     let systemImage = "character.textbox"
     let summary = "macOS가 NFD로 저장한 한글 파일명을 윈도우에서도 깨지지 않는 NFC로 바꿉니다."
+    let usesFinderExtension = true
 
     enum SettingsKey {
         static let recursive = "nfc.recursive"
-        /// shim을 끄면서 Shims가 Finder 확장을 껐는지. 사용자가 직접 끈 것과 구분해,
-        /// 다시 켤 때 Shims가 끈 경우에만 확장을 되살린다.
-        static let finderExtensionDisabledByShim = "nfc.finderExtensionDisabledByShim"
         static let watchedFolders = "nfc.watchedFolders"
     }
 
@@ -51,28 +49,11 @@ final class NFCShim: Shim {
     func activate() {
         isActive = true
         folderWatch.setFolders(watchedFolders)
-        restoreFinderExtension()
     }
 
     func deactivate() {
         isActive = false
         folderWatch.stop()
-        disableFinderExtension()
-    }
-
-    // Finder 우클릭 메뉴는 지금 이 shim만 쓴다. 다른 shim이 메뉴를 추가하면
-    // "메뉴를 쓰는 shim이 하나라도 켜져 있으면 확장을 켠다"로 옮겨야 한다.
-    private func restoreFinderExtension() {
-        let defaults = UserDefaults.standard
-        guard defaults.bool(forKey: SettingsKey.finderExtensionDisabledByShim) else { return }
-        defaults.removeObject(forKey: SettingsKey.finderExtensionDisabledByShim)
-        FinderExtension.setEnabled(true)
-    }
-
-    private func disableFinderExtension() {
-        guard FinderExtension.isEnabled else { return }
-        UserDefaults.standard.set(true, forKey: SettingsKey.finderExtensionDisabledByShim)
-        FinderExtension.setEnabled(false)
     }
 
     // MARK: - 감시 폴더

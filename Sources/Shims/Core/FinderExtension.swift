@@ -7,6 +7,19 @@ import FinderSync
 ///
 /// 상태 조회와 변경 모두 `pluginkit`을 쓴다. `FIFinderSyncController.isExtensionEnabled`는
 /// 확장이 켜져 있어도 false를 돌려줘서(ad-hoc 서명 빌드에서 직접 확인함) 쓰지 않는다.
+/// 확장 켜짐 상태를 읽고 바꾸는 쪽. 테스트에서 가짜로 바꿔 끼운다.
+@MainActor
+protocol FinderExtensionControl: AnyObject {
+    var isEnabled: Bool { get }
+    func setEnabled(_ enabled: Bool)
+}
+
+@MainActor
+final class LiveFinderExtension: FinderExtensionControl {
+    var isEnabled: Bool { FinderExtension.isEnabled }
+    func setEnabled(_ enabled: Bool) { FinderExtension.setEnabled(enabled) }
+}
+
 enum FinderExtension {
     static let bundleID = "io.github.yunkul-lee.shims.FinderSync"
 
