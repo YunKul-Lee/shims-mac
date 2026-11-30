@@ -28,6 +28,10 @@ enum FinderExtension {
     }
 
     /// pluginkit을 실행하고 표준 출력을 돌려준다. 수십 ms 걸리는 짧은 호출이다.
+    ///
+    /// `waitUntilExit()`는 기다리는 동안 메인 런루프를 돌려서, SwiftUI가 뷰를 갱신하는 도중
+    /// (예: `@State` 초기값 계산) 부르면 메뉴 갱신이 끼어들어 SwiftUI가 앱을 중단시킨다.
+    /// 그래서 종료 알림을 세마포어로 기다린다. `terminationHandler`는 백그라운드 스레드에서 불린다.
     private static func pluginkit(_ arguments: [String]) -> String? {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/pluginkit")
@@ -35,13 +39,15 @@ enum FinderExtension {
         let pipe = Pipe()
         process.standardOutput = pipe
         process.standardError = FileHandle.nullDevice
+        let exited = DispatchSemaphore(value: 0)
+        process.terminationHandler = { _ in exited.signal() }
         do {
             try process.run()
         } catch {
             return nil
         }
         let data = pipe.fileHandleForReading.readDataToEndOfFile()
-        process.waitUntilExit()
+        exited.wait()
         return String(decoding: data, as: UTF8.self)
     }
 }
