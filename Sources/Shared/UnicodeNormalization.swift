@@ -1,6 +1,6 @@
 import Foundation
 
-/// 여러 shim(NFC, Zip 등)이 함께 쓰는 유니코드 정규화 유틸리티.
+/// 여러 shim(NFC, Zip 등)과 앱 확장이 함께 쓰는 유니코드 정규화 유틸리티.
 ///
 /// 파일 시스템 API 주의 (APFS에서 확인함):
 /// - `FileManager.createFile` / `createDirectory` / `moveItem`, `NSString.fileSystemRepresentation`은

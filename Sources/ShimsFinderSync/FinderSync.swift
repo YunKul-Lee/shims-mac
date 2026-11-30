@@ -48,6 +48,9 @@ final class FinderSync: FIFinderSync {
             DispatchQueue.main.async { exit(0) }
             return nil
         }
+        guard let urls = FIFinderSyncController.default().selectedItemURLs(),
+              NFCSelection.mayNeedConversion(urls)
+        else { return nil }
         let menu = NSMenu(title: "")
         let item = NSMenuItem(
             title: "파일명을 NFC로 바꾸기",
