@@ -10,6 +10,7 @@ struct NFCDropView: View {
             if let summary = shim.lastSummary {
                 NFCSummaryView(summary: summary)
             }
+            NFCWatchStatusView(shim: shim)
         }
     }
 
@@ -89,11 +90,32 @@ struct NFCSummaryView: View {
 }
 
 struct NFCSettingsView: View {
+    let shim: NFCShim
     @AppStorage(NFCShim.SettingsKey.recursive) private var recursive = true
     @State private var isFinderExtensionEnabled = FinderExtension.isEnabled
 
     var body: some View {
         Toggle("폴더를 넣으면 하위 항목까지 변환", isOn: $recursive)
+
+        LabeledContent("감시 폴더") {
+            Button("추가…", action: addFolders)
+        }
+        ForEach(shim.watchedFolders, id: \.self) { path in
+            HStack {
+                Label((path as NSString).abbreviatingWithTildeInPath, systemImage: "folder")
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                Spacer()
+                Button("빼기", systemImage: "minus.circle") { shim.removeWatchedFolder(path) }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.borderless)
+            }
+        }
+        if !shim.watchedFolders.isEmpty {
+            Text("하위 폴더까지 감시합니다. 파일 크기가 2초 동안 그대로면 쓰기가 끝난 것으로 보고 바꿉니다.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
 
         LabeledContent("Finder 우클릭 메뉴") {
             HStack {
@@ -108,6 +130,62 @@ struct NFCSettingsView: View {
         // 시스템 설정에서 돌아왔을 때 상태를 갱신한다.
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             isFinderExtensionEnabled = FinderExtension.isEnabled
+        }
+    }
+
+    private func addFolders() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = true
+        panel.prompt = "감시"
+        guard panel.runModal() == .OK else { return }
+        for url in panel.urls {
+            let path = url.path
+            if NFCShim.isCloudSynced(path), !confirmCloudFolder(path) { continue }
+            shim.addWatchedFolder(path)
+        }
+    }
+
+    private func confirmCloudFolder(_ path: String) -> Bool {
+        let alert = NSAlert()
+        alert.messageText = "클라우드 동기화 폴더입니다"
+        alert.informativeText = """
+            \((path as NSString).abbreviatingWithTildeInPath)
+
+            다른 기기가 NFD 이름으로 다시 올리면 변환과 동기화가 반복되거나 \
+            충돌 사본이 생길 수 있습니다. 그래도 감시할까요?
+            """
+        alert.addButton(withTitle: "감시")
+        alert.addButton(withTitle: "취소")
+        return alert.runModal() == .alertFirstButtonReturn
+    }
+}
+
+/// 메뉴바 창에 감시 폴더 상태와 최근 결과를 보여준다.
+struct NFCWatchStatusView: View {
+    let shim: NFCShim
+
+    var body: some View {
+        if !shim.watchedFolders.isEmpty {
+            VStack(alignment: .leading, spacing: 2) {
+                Label(
+                    "감시 폴더 \(shim.watchedFolders.count)개 · 변환 \(shim.watchRenamedCount)개",
+                    systemImage: "eye"
+                )
+                .font(.caption)
+                ForEach(Array(shim.recentWatchResults.prefix(3).enumerated()), id: \.offset) { _, result in
+                    HStack(spacing: 4) {
+                        Image(systemName: result.outcome == .renamed ? "checkmark" : "exclamationmark.triangle")
+                            .foregroundStyle(result.outcome == .renamed ? Color.secondary : Color.orange)
+                        Text((result.path as NSString).lastPathComponent)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                    }
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                }
+            }
         }
     }
 }
