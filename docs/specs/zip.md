@@ -1,8 +1,9 @@
 # Zip Shim (윈도우용 압축)
 
-- 상태: 스펙 (구현 전)
+- 상태: 구현됨 (v1)
 - shim ID: `zip`
-- 코드 (예정): `Sources/Shims/Shims/Zip/`, Finder 확장 `Sources/ShimsFinderSync/`
+- 코드: `Sources/Shims/Shims/Zip/`, Finder 확장 `Sources/ShimsFinderSync/`, 확장 켜고 끄기 `Sources/Shims/Core/ShimRegistry.swift`
+- 구현 계획: [zip-plan.md](zip-plan.md)
 
 ## 목적
 
@@ -71,7 +72,8 @@ macOS 기본 도구로 NFC 이름 파일과 NFD 이름 파일을 담아 확인�
 
 - [ZIPFoundation](https://github.com/weichsel/ZIPFoundation) (MIT)을 Swift Package로 추가한다 (`project.yml`의 `packages`)
 - 항목을 넣을 때 경로 문자열을 NFC로 바꿔서 넘긴다
-- 구현 첫 단계에서 ZIPFoundation이 만든 zip에 `0x800`이 붙는지, 이름이 NFC 그대로 들어가는지 확인한다. 안 되면 zip 형식을 직접 쓰는 방법(Compression 프레임워크로 deflate, 헤더는 직접 작성)으로 바꾸고 이 문서를 고친다
+- ZIPFoundation 0.9.19는 ASCII 이름을 포함한 모든 항목에 `0x800`을 붙이고, 넘긴 NFC 바이트를 그대로 쓴다 (`ZIPFoundationProbeTests`로 확인)
+- 폴더 목록은 POSIX `readdir`로 읽는다. `FileManager.contentsOfDirectory`는 `._*` 파일을 목록에서 숨겨서, 뺀 개수를 셀 수 없다
 - zip 파일은 ASCII 이름의 임시 파일로 만든 뒤 POSIX `rename(2)`로 NFC 최종 이름을 붙인다. `FileManager`나 `fopen`에 경로를 넘기면 이름이 NFD로 분해된다 ([nfc.md](nfc.md) "구현상 주의")
 
 ### 검토한 다른 방법
@@ -127,3 +129,15 @@ Finder 확장 하나를 NFC shim과 함께 쓴다. 확장은 샌드박스 안에
   - 4GB가 넘는 파일을 압축하고 풀어서 내용이 같다
   - Zip shim만 끄면 메뉴를 눌렀을 때 꺼져 있다는 알림이 뜨고, NFC 메뉴는 그대로 동작한다. 둘 다 끄면 메뉴가 사라진다
   - 윈도우 탐색기에서 zip을 열면 한글 이름이 제대로 보인다. 윈도우 장치가 없으면 확인하지 못했다고 이 문서에 적는다
+
+## 확인 결과 (2026-11-30, APFS)
+
+- 단위 테스트: `ZIPFoundationProbeTests`, `ZipCollectorTests`, `ZipArchiverTests`, `ZipShimTests`, `ShimRegistryFinderExtensionTests` 통과
+- 실제 앱에 `shims://zip/compress` URL로 요청: NFD 이름 폴더 → `보고서.zip`(NFC), 항목 모두 NFC·`0x800`, `.DS_Store` 빠짐. 두 파일 → `Archive.zip`
+- 5GB 파일을 압축하고 `ditto -x -k`로 풀어 `cmp`로 같음을 확인했다 (ZIP64 항목). 압축된 zip은 60MB였다
+
+## 확인하지 않은 것
+
+- 압축된 zip 자체가 4GB를 넘는 경우
+- 윈도우 탐색기에서 연 결과
+- exFAT 등 외장 드라이브에 zip을 만드는 경우
