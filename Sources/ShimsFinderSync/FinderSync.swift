@@ -48,25 +48,39 @@ final class FinderSync: FIFinderSync {
             DispatchQueue.main.async { exit(0) }
             return nil
         }
-        guard let urls = FIFinderSyncController.default().selectedItemURLs(),
-              NFCSelection.mayNeedConversion(urls)
-        else { return nil }
+        guard let urls = FIFinderSyncController.default().selectedItemURLs(), !urls.isEmpty else {
+            return nil
+        }
         let menu = NSMenu(title: "")
-        let item = NSMenuItem(
-            title: "파일명을 NFC로 바꾸기",
-            action: #selector(convertToNFC(_:)),
-            keyEquivalent: ""
-        )
-        item.image = NSImage(systemSymbolName: "character.textbox", accessibilityDescription: nil)
-        menu.addItem(item)
+        // 이미 NFC인 파일만 골랐으면 NFC 메뉴는 숨긴다. 압축 메뉴는 항상 보인다.
+        if NFCSelection.mayNeedConversion(urls) {
+            menu.addItem(Self.item("파일명을 NFC로 바꾸기", image: "character.textbox", action: #selector(convertToNFC(_:))))
+        }
+        menu.addItem(Self.item("윈도우용으로 압축", image: "doc.zipper", action: #selector(compressForWindows(_:))))
         return menu
+    }
+
+    private static func item(_ title: String, image: String, action: Selector) -> NSMenuItem {
+        let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
+        item.image = NSImage(systemSymbolName: image, accessibilityDescription: nil)
+        return item
     }
 
     @objc private func convertToNFC(_ sender: AnyObject?) {
         guard let urls = FIFinderSyncController.default().selectedItemURLs(), !urls.isEmpty else {
             return
         }
-        let request = ShimURL.Request(shimID: "nfc", action: "convert", paths: urls.map(\.path))
+        send(ShimURL.Request(shimID: "nfc", action: "convert", paths: urls.map(\.path)))
+    }
+
+    @objc private func compressForWindows(_ sender: AnyObject?) {
+        guard let urls = FIFinderSyncController.default().selectedItemURLs(), !urls.isEmpty else {
+            return
+        }
+        send(ShimURL.Request(shimID: "zip", action: "compress", paths: urls.map(\.path)))
+    }
+
+    private func send(_ request: ShimURL.Request) {
         NSWorkspace.shared.open(request.url)
     }
 }

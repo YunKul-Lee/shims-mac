@@ -7,6 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// 새 shim은 여기에 추가한다.
     let registry = ShimRegistry(shims: [
         NFCShim(),
+        ZipShim(),
     ])
 
     private var statusItem: NSStatusItem!
