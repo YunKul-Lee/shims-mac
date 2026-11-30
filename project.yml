@@ -7,6 +7,11 @@ options:
   createIntermediateGroups: true
   developmentLanguage: ko
 
+packages:
+  ZIPFoundation:
+    url: https://github.com/weichsel/ZIPFoundation
+    from: 0.9.19
+
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -26,6 +31,7 @@ targets:
       - path: Sources/Shared
     dependencies:
       - target: ShimsFinderSync # Contents/PlugIns에 포함된다
+      - package: ZIPFoundation # Zip Shim
     info:
       path: Sources/Shims/Info.plist
       properties:

@@ -13,26 +13,7 @@ struct UnicodeNormalizationTests {
     }
 }
 
-/// 픽스처는 POSIX로 만든다. `FileManager.createFile`/`createDirectory`는
-/// NFC 이름도 NFD로 분해해서 저장하므로 NFC 픽스처를 만들 수 없다.
-private func touch(_ path: String) {
-    let fd = path.withCString { open($0, O_CREAT | O_WRONLY, 0o644) }
-    precondition(fd >= 0, "open failed: \(path)")
-    close(fd)
-}
-
-private func makeDir(_ path: String) {
-    precondition(path.withCString { mkdir($0, 0o755) } == 0, "mkdir failed: \(path)")
-}
-
 struct NFCRenamerTests {
-    private func makeTempDir() throws -> String {
-        let dir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("ShimsTests-\(UUID().uuidString)").path
-        try FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
-        return dir
-    }
-
     private func storedNames(_ dir: String) throws -> [String] {
         try FileManager.default.contentsOfDirectory(atPath: dir)
     }
