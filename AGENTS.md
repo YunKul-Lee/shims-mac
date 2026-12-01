@@ -42,7 +42,6 @@ macOS의 불편한 점을 고치는 작은 도구("shim")들을 PowerToys처럼 
    - 주의: 쓰는 중인 파일은 크기 변화가 멈출 때까지 대기, 클라우드 동기화 충돌,
      HFS+는 NFC로 바꿔도 다시 NFD로 저장됨, exFAT 등 외장 드라이브는 별도 확인
 2. **Zip Shim**: NFC 파일명으로 압축, `.DS_Store`·`__MACOSX` 제외
-3. **Cleanup Shim**: USB·외장 드라이브의 `._*`, `.DS_Store` 정리
 
 ### v2 이후
 - 한/영 입력 상태 표시
