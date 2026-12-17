@@ -1,9 +1,9 @@
 # 백틱 고정 Shim (₩ 대신 `)
 
-- 상태: 스펙 승인됨, 구현 전
+- 상태: 구현됨 (실제 앱 확인 전)
 - shim ID: `backtick`
-- 코드: `Sources/Shims/Shims/Backtick/` (예정)
-- 구현 계획: [docs/plans/backtick.md](../plans/backtick.md) (작성 예정)
+- 코드: `Sources/Shims/Shims/Backtick/`, 기본 꺼짐 `Sources/Shims/Core/ShimRegistry.swift`
+- 구현 계획: [docs/plans/backtick.md](../plans/backtick.md)
 
 ## 목적
 

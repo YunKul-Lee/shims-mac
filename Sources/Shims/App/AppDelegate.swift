@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let registry = ShimRegistry(shims: [
         NFCShim(),
         ZipShim(),
+        BacktickShim(),
     ])
 
     private var statusItem: NSStatusItem!
