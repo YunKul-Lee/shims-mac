@@ -34,13 +34,14 @@ final class ShimRegistry {
         self.finderExtension = finderExtension
         self.sendState = broadcastState
         let allIDs = Set(shims.map(\.id))
+        let defaultOnIDs = Set(shims.filter(\.enabledByDefault).map(\.id))
         if let saved = defaults.stringArray(forKey: Self.enabledKey) {
-            // 저장된 목록은 켠 shim만 담으므로, 새로 생긴 shim은 따로 켠다.
+            // 저장된 목록은 켠 shim만 담으므로, 새로 생긴 shim은 따로 켠다 (기본으로 꺼진 shim 제외).
             let known = Set(defaults.stringArray(forKey: Self.knownKey) ?? Self.legacyKnownIDs)
-            enabledIDs = Set(saved).union(allIDs.subtracting(known))
+            enabledIDs = Set(saved).union(defaultOnIDs.subtracting(known))
         } else {
-            // 처음 실행하면 모두 켠다.
-            enabledIDs = allIDs
+            // 처음 실행하면 기본으로 켜는 shim을 모두 켠다.
+            enabledIDs = defaultOnIDs
         }
         defaults.set(enabledIDs.sorted(), forKey: Self.enabledKey)
         defaults.set(allIDs.union(defaults.stringArray(forKey: Self.knownKey) ?? []).sorted(), forKey: Self.knownKey)

@@ -20,6 +20,10 @@ protocol Shim: AnyObject, Identifiable where ID == String {
     /// `ShimRegistry`가 확장을 끈다.
     var usesFinderExtension: Bool { get }
 
+    /// 처음 실행하거나 업데이트로 새로 생겼을 때 켜 둘지. 시스템 전체 동작을 바꾸는
+    /// shim(예: 백틱 고정)은 false로 두어 사용자가 직접 켜게 한다.
+    var enabledByDefault: Bool { get }
+
     func activate()
     func deactivate()
 
@@ -35,6 +39,7 @@ protocol Shim: AnyObject, Identifiable where ID == String {
 
 extension Shim {
     var usesFinderExtension: Bool { false }
+    var enabledByDefault: Bool { true }
     func activate() {}
     func deactivate() {}
     func handle(_ request: ShimURL.Request) -> Bool { false }
