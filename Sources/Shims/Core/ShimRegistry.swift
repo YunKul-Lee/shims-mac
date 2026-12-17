@@ -7,8 +7,8 @@ final class ShimRegistry {
     let shims: [any Shim]
     private(set) var enabledIDs: Set<String>
 
-    @ObservationIgnored private let defaults: UserDefaults
-    @ObservationIgnored private let finderExtension: any FinderExtensionControl
+    @ObservationIgnored let defaults: UserDefaults
+    @ObservationIgnored let finderExtension: any FinderExtensionControl
     @ObservationIgnored private let sendState: @MainActor (Set<String>) -> Void
     private static let enabledKey = "enabledShimIDs"
     /// 지금까지 등록된 적 있는 shim. 업데이트로 새로 생긴 shim을 기존 사용자에게도 켜 주는 데 쓴다.

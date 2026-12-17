@@ -20,6 +20,13 @@ final class LiveFinderExtension: FinderExtensionControl {
     func setEnabled(_ enabled: Bool) { FinderExtension.setEnabled(enabled) }
 }
 
+/// 아무것도 바꾸지 않는 확장 제어. 테스트 호스트로 뜬 앱이 실제 확장을 끄지 않게 한다.
+@MainActor
+final class InertFinderExtension: FinderExtensionControl {
+    var isEnabled: Bool { false }
+    func setEnabled(_ enabled: Bool) {}
+}
+
 enum FinderExtension {
     static let bundleID = "io.github.yunkul-lee.shims.FinderSync"
 

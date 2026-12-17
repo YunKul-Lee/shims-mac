@@ -151,6 +151,17 @@ struct BacktickInstallerTests {
         #expect(readText(f.installer.filePath) == "{\n}\n")
     }
 
+    @Test func createdFileMovedToDotfilesIsNotDeleted() throws {
+        let f = try InstallerFixture()
+        try f.installer.install()                      // Shims가 만든 파일
+        try FileManager.default.moveItem(atPath: f.installer.filePath, toPath: f.dotfiles + "/kb.dict")
+        try FileManager.default.createSymbolicLink(atPath: f.installer.filePath, withDestinationPath: f.dotfiles + "/kb.dict")
+        try f.installer.install()
+        try f.installer.uninstall()
+        #expect(isSymlink(f.installer.filePath))
+        #expect(readText(f.dotfiles + "/kb.dict") == "{\n}\n")
+    }
+
     @Test func createdFileWithUserAdditionsIsKept() throws {
         let f = try InstallerFixture()
         try f.installer.install()

@@ -46,7 +46,8 @@ struct BacktickInstaller {
         else { return }
         let result = KeyBindingEdit.removing(from: text)
         guard result != text else { return }
-        if defaults.bool(forKey: Self.createdFileKey), KeyBindingEdit.hasNoBindings(result) {
+        // 링크가 가리키는 파일은 사용자가 dotfiles로 옮긴 것이므로 지우지 않는다.
+        if defaults.bool(forKey: Self.createdFileKey), target == filePath, KeyBindingEdit.hasNoBindings(result) {
             do {
                 try FileManager.default.removeItem(atPath: target)
             } catch {

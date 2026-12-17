@@ -4,12 +4,31 @@ import UserNotifications
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    let registry = makeRegistry(environment: ProcessInfo.processInfo.environment)
+
+    /// 단위 테스트는 이 앱을 테스트 호스트로 띄운다. 그때는 shim 없이, 실제 설정·Finder 확장·
+    /// 상태 신호를 건드리지 않는 레지스트리를 만든다. 그러지 않으면 켜진 shim이 실제 홈 폴더
+    /// (예: DefaultKeyBinding.dict)를 고치고, 빈 목록을 본 레지스트리가 Finder 확장을 끈다.
+    static func makeRegistry(environment: [String: String]) -> ShimRegistry {
+        guard environment["XCTestConfigurationFilePath"] != nil else {
+            return ShimRegistry(shims: makeShims())
+        }
+        return ShimRegistry(
+            shims: [],
+            defaults: UserDefaults(suiteName: "io.github.yunkul-lee.shims.testhost")!,
+            finderExtension: InertFinderExtension(),
+            broadcastState: { _ in }
+        )
+    }
+
     /// 새 shim은 여기에 추가한다.
-    let registry = ShimRegistry(shims: [
-        NFCShim(),
-        ZipShim(),
-        BacktickShim(),
-    ])
+    static func makeShims() -> [any Shim] {
+        [
+            NFCShim(),
+            ZipShim(),
+            BacktickShim(),
+        ]
+    }
 
     private var statusItem: NSStatusItem!
     private var popover: NSPopover!
