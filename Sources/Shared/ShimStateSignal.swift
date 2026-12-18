@@ -26,23 +26,57 @@ enum ShimStateSignal {
     }
 }
 
+/// Finder 우클릭 메뉴가 열린 곳.
+enum FinderMenuTarget: Equatable {
+    /// 폴더 창의 빈 곳
+    case container
+    /// 파일·폴더를 골라 우클릭. `singlePlainFolder`는 패키지가 아닌 폴더 하나만 골랐는지.
+    case selection(singlePlainFolder: Bool)
+}
+
 /// Finder 우클릭 메뉴 항목.
-enum FinderMenuItem: Equatable {
+enum FinderMenuItem: Equatable, CaseIterable {
     case convertToNFC
     case compressForWindows
+    case newFile
+    case openTerminal
+    case copyPath
 
-    var shimID: String {
+    /// Finder 보강 shim의 ID. 이 shim의 항목은 shim ID와 항목 ID가 모두 켜져 있어야 보인다.
+    static let finderShimID = "finder"
+
+    /// 상태 신호에 담기는 ID. NFC·Zip은 shim ID, Finder 보강 항목은 `finder.<항목>`.
+    var stateID: String {
         switch self {
         case .convertToNFC: "nfc"
         case .compressForWindows: "zip"
+        case .newFile: "finder.newFile"
+        case .openTerminal: "finder.terminal"
+        case .copyPath: "finder.copyPath"
         }
     }
 
-    /// 보여줄 항목. `enabledShimIDs`가 nil이면 아직 본체에서 상태를 받지 못한 것이라 모두 보여준다.
-    static func items(enabledShimIDs: Set<String>?, mayNeedNFC: Bool) -> [FinderMenuItem] {
-        [convertToNFC, compressForWindows].filter { item in
+    private var isFinderExtra: Bool {
+        switch self {
+        case .newFile, .openTerminal, .copyPath: true
+        case .convertToNFC, .compressForWindows: false
+        }
+    }
+
+    /// 보여줄 항목. `enabledIDs`가 nil이면 아직 본체에서 상태를 받지 못한 것이라 모두 보여준다.
+    /// docs/specs/finder-extras.md "메뉴가 나오는 곳"
+    static func items(target: FinderMenuTarget, enabledIDs: Set<String>?, mayNeedNFC: Bool) -> [FinderMenuItem] {
+        allCases.filter { item in
+            switch (target, item) {
+            case (.container, .convertToNFC), (.container, .compressForWindows): return false
+            case (.selection(singlePlainFolder: false), .newFile),
+                 (.selection(singlePlainFolder: false), .openTerminal): return false
+            default: break
+            }
             if item == .convertToNFC && !mayNeedNFC { return false }
-            return enabledShimIDs?.contains(item.shimID) ?? true
+            guard let enabledIDs else { return true }
+            if item.isFinderExtra && !enabledIDs.contains(finderShimID) { return false }
+            return enabledIDs.contains(item.stateID)
         }
     }
 }

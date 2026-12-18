@@ -65,9 +65,10 @@ final class FinderSync: FIFinderSync {
         }
         // NFC 메뉴는 이미 NFC인 파일만 골랐으면 숨긴다. 꺼진 shim의 메뉴도 숨긴다.
         let items = FinderMenuItem.items(
-            enabledShimIDs: enabledShimIDs.withLock { $0 },
+            target: .selection(singlePlainFolder: false),
+            enabledIDs: enabledShimIDs.withLock { $0 },
             mayNeedNFC: NFCSelection.mayNeedConversion(urls)
-        )
+        ).filter { $0 == .convertToNFC || $0 == .compressForWindows }
         guard !items.isEmpty else { return nil }
         let menu = NSMenu(title: "")
         for item in items {
@@ -80,6 +81,7 @@ final class FinderSync: FIFinderSync {
         let (title, image, action): (String, String, Selector) = switch item {
         case .convertToNFC: ("파일명을 NFC로 바꾸기", "character.textbox", #selector(convertToNFC(_:)))
         case .compressForWindows: ("윈도우용으로 압축", "doc.zipper", #selector(compressForWindows(_:)))
+        case .newFile, .openTerminal, .copyPath: fatalError("Task 5에서 연결")
         }
         let menuItem = NSMenuItem(title: title, action: action, keyEquivalent: "")
         menuItem.image = NSImage(systemSymbolName: image, accessibilityDescription: nil)
