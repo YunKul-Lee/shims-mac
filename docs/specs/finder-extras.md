@@ -2,7 +2,7 @@
 
 > 이름 바뀜: 처음에는 "Finder 보강"이었다. 사용자 요청으로 설정·알림에 보이는 이름을 "Finder 확장"으로 바꿨다 (2026-12-18). 이 문서에서 그냥 "Finder 확장" 또는 "확장"이라고 쓴 곳은 Finder Sync 확장(`ShimsFinderSync`)을 가리키고, 이 shim은 "Finder 확장 shim"이라고 쓴다. shim ID `finder`와 코드 이름 `FinderExtras*`는 그대로다
 
-- 상태: 구현됨 (실제 앱 확인 전)
+- 상태: 구현됨
 - shim ID: `finder`
 - 코드: `Sources/Shims/Shims/Finder/`, Finder 확장 `Sources/ShimsFinderSync/`, 공통 `Sources/Shared/`
 - 구현 계획: [docs/plans/finder-extras.md](../plans/finder-extras.md)
@@ -136,3 +136,20 @@ Finder 우클릭에는 두 종류가 있다.
   - 폴더 하나 우클릭 → 세 메뉴. 파일 우클릭 → 경로 복사만 (NFC·Zip 메뉴는 그대로)
   - 설정에서 항목 하나를 끄면 그 메뉴만 사라지고, shim을 끄면 세 메뉴 모두 사라진다
   - 바탕화면 빈 곳 우클릭 결과를 이 문서에 적는다
+
+## 확인 결과 (2026-12-18)
+
+- 단위 테스트: `ShimStateSignalTests`, `FinderPathsTests`, `ShimRegistryStateIDTests`, `NewFileCreatorTests`, `FinderExtrasShimTests` 포함 전체 117개 통과
+- `/Applications/Shims.app`을 이 빌드로 바꾸고 Finder를 다시 실행(`killall Finder`)한 뒤, 우클릭 메뉴가 잘 동작함을 사용자가 확인했다
+  - 앱을 바꾼 직후에는 메뉴가 보이지 않았다. Finder가 옛 확장 상태를 들고 있어서, Finder를 다시 실행해야 새 확장의 메뉴가 나왔다
+  - 같은 번들 ID의 앱이 여러 벌 있으면(예: `/Applications`의 옛 앱과 개발 빌드) 시스템은 그중 하나의 확장만 쓴다. 등록된 확장의 위치는 `pluginkit -m -v -i io.github.yunkul-lee.shims.FinderSync`로 확인한다
+
+## 확인하지 않은 것
+
+항목별로 따로 확인했다는 기록은 없다. 사용자는 전체적으로 잘 동작한다고만 확인했다.
+
+- 파일을 선택해 둔 채 빈 곳 우클릭 → 경로 복사가 지금 폴더 경로를 복사하는지 (메뉴를 만들 때 대상을 기억하는 방식)
+- `.app` 우클릭 시 경로 복사만 보이는지, 폴더 심볼릭 링크·별칭 (파일로 취급되어 경로 복사만 보일 것으로 예상)
+- 설정에서 항목 하나만 끄거나 shim을 껐을 때 메뉴가 사라지는지
+- 바탕화면 빈 곳, 휴지통 안, 패키지 내용 보기 안, 컬럼 보기에서 앞쪽이 아닌 열
+- 외장 드라이브(exFAT 등)에서 새 파일 이름의 정규화
