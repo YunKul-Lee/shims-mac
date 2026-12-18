@@ -56,7 +56,21 @@ enum FinderMenuItem: Equatable, CaseIterable {
         }
     }
 
-    private var isFinderExtra: Bool {
+    /// 메뉴와 설정 화면에 보이는 이름
+    var title: String {
+        switch self {
+        case .convertToNFC: "파일명을 NFC로 바꾸기"
+        case .compressForWindows: "윈도우용으로 압축"
+        case .newFile: "새 텍스트 파일"
+        case .openTerminal: "여기서 터미널 열기"
+        case .copyPath: "경로 복사"
+        }
+    }
+
+    /// Finder 보강 shim의 항목
+    static let finderExtras: [FinderMenuItem] = [.newFile, .openTerminal, .copyPath]
+
+    var isFinderExtra: Bool {
         switch self {
         case .newFile, .openTerminal, .copyPath: true
         case .convertToNFC, .compressForWindows: false

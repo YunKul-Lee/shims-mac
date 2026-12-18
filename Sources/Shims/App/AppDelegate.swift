@@ -26,6 +26,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         [
             NFCShim(),
             ZipShim(),
+            FinderExtrasShim(),
             BacktickShim(),
         ]
     }

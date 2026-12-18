@@ -16,6 +16,6 @@ struct AppDelegateShimsTests {
     }
 
     @Test func allShimsInNormalLaunch() {
-        #expect(AppDelegate.makeShims().map(\.id) == ["nfc", "zip", "backtick"])
+        #expect(AppDelegate.makeShims().map(\.id) == ["nfc", "zip", "finder", "backtick"])
     }
 }

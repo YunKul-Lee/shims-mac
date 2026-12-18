@@ -1,9 +1,9 @@
 # Finder 보강 Shim (새 파일, 터미널, 경로 복사)
 
-- 상태: 스펙 승인됨, 구현 전
+- 상태: 구현됨 (실제 앱 확인 전)
 - shim ID: `finder`
-- 코드: `Sources/Shims/Shims/Finder/` (예정), Finder 확장 `Sources/ShimsFinderSync/`, 공통 `Sources/Shared/`
-- 구현 계획: [docs/plans/finder-extras.md](../plans/finder-extras.md) (작성 예정)
+- 코드: `Sources/Shims/Shims/Finder/`, Finder 확장 `Sources/ShimsFinderSync/`, 공통 `Sources/Shared/`
+- 구현 계획: [docs/plans/finder-extras.md](../plans/finder-extras.md)
 
 ## 목적
 
