@@ -34,6 +34,13 @@ macOS의 불편한 점을 고치는 작은 도구("shim")들을 PowerToys처럼 
 - 구현 중 스펙과 달라지면 같은 커밋에서 스펙 문서도 고친다. 구현에 맞추려고 몰래 고치지 말고, 바뀐 이유를 적는다
 - 작은 수정(버그 수정, 이름 변경 등)은 스펙 없이 진행해도 된다
 
+## 버전 관리
+
+- 버전은 `project.yml`의 `MARKETING_VERSION`(`0.X.Y`)과 `CURRENT_PROJECT_VERSION`(빌드 번호)에서만 고친다
+  - shim이나 큰 기능이 늘면 `X`, 고치기만 하면 `Y`를 올린다. 빌드 번호는 릴리스마다 1씩 올린다
+- 기능·수정을 main에 병합할 때 `CHANGELOG.md`의 `[다음]` 절에 적는다
+- 릴리스는 main에서 `scripts/release.sh`로 한다 (태그 `vX.Y.Z`, GitHub 릴리스). 자세한 내용은 `docs/specs/release.md`
+
 ## 로드맵
 
 ### v1 — 윈도우와 파일 주고받기

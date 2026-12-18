@@ -15,8 +15,8 @@ packages:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "0.1.0"
-    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "0.2.0"
+    CURRENT_PROJECT_VERSION: "2"
     # Apple Developer Program 없이 진행: ad-hoc 서명
     CODE_SIGN_IDENTITY: "-"
     CODE_SIGN_STYLE: Manual

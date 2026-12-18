@@ -102,9 +102,10 @@ Shims를 켜 둔 채 지웠다면 `DefaultKeyBinding.dict`를 열어 `/* Shims: 
 
 ## 설치
 
-아직 릴리스가 없습니다. 지금은 [소스에서 빌드](#빌드)해야 합니다.
+[GitHub Releases](https://github.com/YunKul-Lee/shims-mac/releases)에서 `Shims-<버전>.zip`을 받아 풀고 `Shims.app`을 `/Applications`로 옮기세요.
+바뀐 내용은 [CHANGELOG.md](CHANGELOG.md)에 있습니다.
 
-릴리스는 GitHub Releases로 배포할 예정입니다. Apple Developer Program 없이 ad-hoc 서명으로 배포하므로,
+Apple Developer Program 없이 ad-hoc 서명으로 배포하므로,
 처음 실행할 때 Gatekeeper가 막으면 Finder에서 앱을 우클릭 → **열기**를 선택하거나 다음을 실행하세요.
 
 ```sh
