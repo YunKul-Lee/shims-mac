@@ -1,5 +1,7 @@
 # Shims
 
+[![Release](https://img.shields.io/github/v/release/YunKul-Lee/shims-mac)](https://github.com/YunKul-Lee/shims-mac/releases/latest)
+
 macOS의 소소한 불편함을 고치는 작은 도구("shim")들을 메뉴바 앱 하나에 모은 프로젝트입니다.
 Windows의 PowerToys처럼, 필요한 shim만 켜서 씁니다.
 
