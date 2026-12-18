@@ -1,4 +1,6 @@
-# Finder 보강 Shim (새 파일, 터미널, 경로 복사)
+# Finder 확장 Shim (새 파일, 터미널, 경로 복사)
+
+> 이름 바뀜: 처음에는 "Finder 보강"이었다. 사용자 요청으로 설정·알림에 보이는 이름을 "Finder 확장"으로 바꿨다 (2026-12-18). 이 문서에서 그냥 "Finder 확장" 또는 "확장"이라고 쓴 곳은 Finder Sync 확장(`ShimsFinderSync`)을 가리키고, 이 shim은 "Finder 확장 shim"이라고 쓴다. shim ID `finder`와 코드 이름 `FinderExtras*`는 그대로다
 
 - 상태: 구현됨 (실제 앱 확인 전)
 - shim ID: `finder`

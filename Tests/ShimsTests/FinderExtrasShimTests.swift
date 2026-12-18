@@ -90,7 +90,7 @@ struct FinderExtrasShimTests {
     @Test func identity() {
         let shim = makeShim()
         #expect(shim.id == "finder")
-        #expect(shim.name == "Finder 보강")
+        #expect(shim.name == "Finder 확장")
         #expect(shim.usesFinderExtension)
         #expect(shim.enabledByDefault)
     }

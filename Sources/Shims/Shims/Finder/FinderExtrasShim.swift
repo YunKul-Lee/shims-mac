@@ -8,7 +8,7 @@ import SwiftUI
 @Observable
 final class FinderExtrasShim: Shim {
     let id = FinderMenuItem.finderShimID
-    let name = "Finder 보강"
+    let name = "Finder 확장"
     let systemImage = "contextualmenu.and.cursorarrow"
     let summary = "Finder 우클릭에 새 텍스트 파일, 여기서 터미널 열기, 경로 복사를 더합니다."
     let usesFinderExtension = true
@@ -31,7 +31,7 @@ final class FinderExtrasShim: Shim {
         defaults: UserDefaults = .standard,
         reveal: @escaping @MainActor (URL) -> Void = { NSWorkspace.shared.activateFileViewerSelecting([$0]) },
         openTerminal: @escaping @MainActor (URL) async throws -> Void = FinderExtrasShim.openInTerminal,
-        notify: @escaping @MainActor (String) -> Void = { Notifier.post(title: "Finder 보강", body: $0) }
+        notify: @escaping @MainActor (String) -> Void = { Notifier.post(title: "Finder 확장", body: $0) }
     ) {
         self.defaults = defaults
         self.reveal = reveal

@@ -42,10 +42,10 @@ enum FinderMenuItem: Equatable, CaseIterable {
     case openTerminal
     case copyPath
 
-    /// Finder 보강 shim의 ID. 이 shim의 항목은 shim ID와 항목 ID가 모두 켜져 있어야 보인다.
+    /// Finder 확장 shim의 ID. 이 shim의 항목은 shim ID와 항목 ID가 모두 켜져 있어야 보인다.
     static let finderShimID = "finder"
 
-    /// 상태 신호에 담기는 ID. NFC·Zip은 shim ID, Finder 보강 항목은 `finder.<항목>`.
+    /// 상태 신호에 담기는 ID. NFC·Zip은 shim ID, Finder 확장 항목은 `finder.<항목>`.
     var stateID: String {
         switch self {
         case .convertToNFC: "nfc"
@@ -67,7 +67,7 @@ enum FinderMenuItem: Equatable, CaseIterable {
         }
     }
 
-    /// Finder 보강 shim의 항목
+    /// Finder 확장 shim의 항목
     static let finderExtras: [FinderMenuItem] = [.newFile, .openTerminal, .copyPath]
 
     var isFinderExtra: Bool {

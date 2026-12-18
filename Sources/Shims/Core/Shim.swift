@@ -25,7 +25,7 @@ protocol Shim: AnyObject, Identifiable where ID == String {
     var enabledByDefault: Bool { get }
 
     /// shim이 켜져 있을 때 상태 신호에 함께 보낼 ID. Finder 확장이 항목별 메뉴를 숨기는 데 쓴다
-    /// (예: Finder 보강의 `finder.copyPath`). 값이 바뀌면 `ShimRegistry.broadcastState()`를 다시 부른다.
+    /// (예: Finder 확장의 `finder.copyPath`). 값이 바뀌면 `ShimRegistry.broadcastState()`를 다시 부른다.
     var extraStateIDs: [String] { get }
 
     func activate()
