@@ -38,6 +38,9 @@ tag="v$version"
 [[ "$build" =~ ^[0-9]+$ ]] || fail "project.yml의 CURRENT_PROJECT_VERSION을 읽지 못했습니다 ($build)"
 
 # 사전 조건
+# gh 문제로 릴리스가 태그만 남기고 멈추지 않도록, 테스트·빌드 전에 먼저 확인한다.
+command -v gh >/dev/null || fail "gh(GitHub CLI)가 없습니다. brew install gh"
+gh auth status >/dev/null 2>&1 || fail "gh에 로그인하지 않았습니다. gh auth login"
 branch="$(git branch --show-current)"
 [[ "$branch" == "main" ]] || fail "main 브랜치에서만 릴리스합니다 (지금: ${branch:-detached HEAD})"
 [[ -z "$(git status --porcelain)" ]] || fail "커밋하지 않은 변경이 있습니다"
@@ -85,6 +88,16 @@ if [[ "$answer" != "y" ]]; then
 fi
 
 git tag -a "$tag" -m "Shims $version"
-git push origin "$tag"
-gh release create "$tag" "$zip" --title "Shims $version" --notes-file "$notes"
+if ! git push origin "$tag"; then
+    echo "태그를 푸시하지 못했습니다. 다시 실행하려면 로컬 태그를 지우세요: git tag -d $tag" >&2
+    exit 1
+fi
+if ! gh release create "$tag" "$zip" --title "Shims $version" --notes-file "$notes"; then
+    cat >&2 <<EOM
+태그 $tag은 푸시했지만 GitHub 릴리스를 만들지 못했습니다. 둘 중 하나를 하세요.
+  이어서 만들기: gh release create $tag $zip --title "Shims $version" --notes-file $notes
+  되돌리기:     git push --delete origin $tag && git tag -d $tag
+EOM
+    exit 1
+fi
 echo "릴리스를 만들었습니다: $tag"
