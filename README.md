@@ -131,6 +131,8 @@ xcodebuild -scheme Shims test           # 테스트
 
 `Shims.xcodeproj`는 생성물이라 커밋하지 않습니다. `project.yml`을 고친 뒤에는 `xcodegen generate`를 다시 실행하세요.
 
+릴리스는 main 브랜치에서 `scripts/release.sh`로 합니다. 자세한 순서는 [docs/specs/release.md](docs/specs/release.md)에 있습니다.
+
 ### VS Code에서 개발하기
 
 [SweetPad](https://sweetpad.hyzyla.dev/) 확장으로 VS Code에서 빌드·실행합니다.
