@@ -65,7 +65,7 @@ final class ShimRegistry {
 
     /// 켜진 shim 목록을 Finder 확장에 알린다. 확장은 이 목록에 있는 shim의 메뉴만 보여준다.
     func broadcastState() {
-        sendState(enabledIDs)
+        sendState(enabledIDs.union(enabledShims.flatMap(\.extraStateIDs)))
     }
 
     var enabledShims: [any Shim] {

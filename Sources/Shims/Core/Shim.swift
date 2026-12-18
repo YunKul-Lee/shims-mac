@@ -24,6 +24,10 @@ protocol Shim: AnyObject, Identifiable where ID == String {
     /// shim(예: 백틱 고정)은 false로 두어 사용자가 직접 켜게 한다.
     var enabledByDefault: Bool { get }
 
+    /// shim이 켜져 있을 때 상태 신호에 함께 보낼 ID. Finder 확장이 항목별 메뉴를 숨기는 데 쓴다
+    /// (예: Finder 보강의 `finder.copyPath`). 값이 바뀌면 `ShimRegistry.broadcastState()`를 다시 부른다.
+    var extraStateIDs: [String] { get }
+
     func activate()
     func deactivate()
 
@@ -40,6 +44,7 @@ protocol Shim: AnyObject, Identifiable where ID == String {
 extension Shim {
     var usesFinderExtension: Bool { false }
     var enabledByDefault: Bool { true }
+    var extraStateIDs: [String] { [] }
     func activate() {}
     func deactivate() {}
     func handle(_ request: ShimURL.Request) -> Bool { false }
