@@ -47,7 +47,7 @@ branch="$(git branch --show-current)"
 git fetch --quiet origin main --tags
 [[ "$(git rev-parse HEAD)" == "$(git rev-parse origin/main)" ]] || fail "origin/main과 다릅니다. 푸시하거나 받아 오세요"
 if git rev-parse -q --verify "refs/tags/$tag" >/dev/null || [[ -n "$(git ls-remote --tags origin "refs/tags/$tag")" ]]; then
-    fail "태그 $tag이 이미 있습니다"
+    fail "태그 ${tag}이 이미 있습니다"
 fi
 grep -q "^## \[$version\]" CHANGELOG.md || fail "CHANGELOG.md에 [$version] 절이 없습니다"
 
@@ -81,7 +81,7 @@ echo "커밋:  $(git rev-parse --short HEAD) $(git log -1 --format=%s)"
 echo "zip:   $zip ($(du -h "$zip" | cut -f1))"
 echo "노트:  $notes"
 echo
-read -r -p "태그 $tag을 푸시하고 GitHub 릴리스를 만들까요? [y/N] " answer
+read -r -p "태그 ${tag}을 푸시하고 GitHub 릴리스를 만들까요? [y/N] " answer
 if [[ "$answer" != "y" ]]; then
     echo "zip만 만들었습니다: $zip"
     exit 0
@@ -94,7 +94,7 @@ if ! git push origin "$tag"; then
 fi
 if ! gh release create "$tag" "$zip" --title "Shims $version" --notes-file "$notes"; then
     cat >&2 <<EOM
-태그 $tag은 푸시했지만 GitHub 릴리스를 만들지 못했습니다. 둘 중 하나를 하세요.
+태그 ${tag}은 푸시했지만 GitHub 릴리스를 만들지 못했습니다. 둘 중 하나를 하세요.
   이어서 만들기: gh release create $tag $zip --title "Shims $version" --notes-file $notes
   되돌리기:     git push --delete origin $tag && git tag -d $tag
 EOM
