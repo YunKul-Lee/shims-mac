@@ -5,7 +5,7 @@
 macOS의 소소한 불편함을 고치는 작은 도구("shim")들을 메뉴바 앱 하나에 모은 프로젝트입니다.
 Windows의 PowerToys처럼, 필요한 shim만 켜서 씁니다.
 
-> 개인 프로젝트이며 아직 초기 단계(v0.1)입니다.
+> 개인 프로젝트이며 아직 초기 단계입니다.
 
 ## Shim 목록
 
@@ -108,7 +108,11 @@ Shims를 켜 둔 채 지웠다면 `DefaultKeyBinding.dict`를 열어 `/* Shims: 
 바뀐 내용은 [CHANGELOG.md](CHANGELOG.md)에 있습니다.
 
 Apple Developer Program 없이 ad-hoc 서명으로 배포하므로,
-처음 실행할 때 Gatekeeper가 막으면 Finder에서 앱을 우클릭 → **열기**를 선택하거나 다음을 실행하세요.
+처음 실행할 때 Gatekeeper가 막습니다. 다음 중 한 가지 방법으로 여세요.
+
+- **macOS 15 이상**: 앱을 한 번 열어 경고를 닫은 뒤, 시스템 설정 → 개인정보 보호 및 보안에서 아래로 스크롤해 **그래도 열기**를 누릅니다
+- **macOS 14**: Finder에서 앱을 우클릭 → **열기**를 선택합니다
+- **터미널** (버전 공통): 다음을 실행합니다
 
 ```sh
 xattr -dr com.apple.quarantine /Applications/Shims.app
